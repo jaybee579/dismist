@@ -17,7 +17,8 @@ COPY ui/ ./
 RUN npm run build
 
 # Go Backend (kompiliert nativ für 32-Bit ARM)
-FROM golang:1.24-alpine AS go-build
+FROM golang:alpine AS go-build
+ENV GOTOOLCHAIN=auto
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
