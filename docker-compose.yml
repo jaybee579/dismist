@@ -1,0 +1,12 @@
+services:
+  dismist:
+    build: .
+    container_name: dismist
+    restart: unless-stopped
+    network_mode: host
+    user: "65532:65532"
+    volumes:
+      - dismist_data:/data
+
+volumes:
+  dismist_data:
