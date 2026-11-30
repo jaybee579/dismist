@@ -1,14 +1,4 @@
-# Legacy UI (web/)
-FROM node:20-alpine AS web
-WORKDIR /src/web
-ENV NODE_OPTIONS="--max-old-space-size=1024"
-COPY web/package.json web/package-lock.json ./
-RUN npm ci
-COPY web/index.html web/tsconfig.json web/vite.config.ts ./
-COPY web/src ./src
-RUN npm run build
-
-# Go Backend (nutzt den vorhandenen ui/dist-Stub aus dem Repo)
+# Go Backend (nutzt die bereits vorhandenen dist-Ordner aus dem Repo)
 FROM golang:alpine AS go-build
 ENV GOTOOLCHAIN=auto
 WORKDIR /src
@@ -17,8 +7,8 @@ RUN go mod download
 COPY cmd ./cmd
 COPY internal ./internal
 COPY webassets.go ./
+COPY web/dist ./web/dist
 COPY ui/dist ./ui/dist
-COPY --from=web /src/web/dist ./web/dist
 RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o /out/dismistd ./cmd/dismistd && \
     CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o /out/dismist ./cmd/dismist
 
